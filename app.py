@@ -2,79 +2,56 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import plotly.express as px
 
-# Load trained ML model
+# Load trained model
 data = joblib.load("repairsense_model.pkl")
-
 model = data["model"]
 features = data["features"]
 
-# Page configuration
+# Page setup
 st.set_page_config(
     page_title="RepairSense AI",
     page_icon="⚙️",
     layout="wide"
 )
 
-# Application title
 st.title("⚙️ RepairSense AI")
-st.subheader("AI-Powered Predictive Maintenance System")
-
-st.write(
-    "Predict machine failures using Machine Learning."
-)
+st.caption("AI-Powered Predictive Maintenance System")
 
 st.divider()
 
-# Machine sensor inputs
-st.header("Machine Sensor Information")
+# Sidebar
+st.sidebar.title("Machine Control Panel")
+st.sidebar.info("Enter machine sensor readings")
 
-col1, col2 = st.columns(2)
+# Sensor inputs
+air_temp = st.sidebar.number_input(
+    "Air Temperature (K)", 250.0, 350.0, 300.0
+)
 
-with col1:
-    air_temp = st.number_input(
-        "Air Temperature (K)",
-        min_value=250.0,
-        max_value=350.0,
-        value=300.0
-    )
+process_temp = st.sidebar.number_input(
+    "Process Temperature (K)", 250.0, 400.0, 310.0
+)
 
-    process_temp = st.number_input(
-        "Process Temperature (K)",
-        min_value=250.0,
-        max_value=400.0,
-        value=310.0
-    )
+speed = st.sidebar.number_input(
+    "Rotational Speed (rpm)", 500, 5000, 1500
+)
 
-    speed = st.number_input(
-        "Rotational Speed (rpm)",
-        min_value=500,
-        max_value=5000,
-        value=1500
-    )
+torque = st.sidebar.number_input(
+    "Torque (Nm)", 0.0, 100.0, 40.0
+)
 
-with col2:
-    torque = st.number_input(
-        "Torque (Nm)",
-        min_value=0.0,
-        max_value=100.0,
-        value=40.0
-    )
+tool_wear = st.sidebar.number_input(
+    "Tool Wear (min)", 0, 300, 100
+)
 
-    tool_wear = st.number_input(
-        "Tool Wear (min)",
-        min_value=0,
-        max_value=300,
-        value=100
-    )
+machine_type = st.sidebar.selectbox(
+    "Machine Type", ["L", "M", "H"]
+)
 
-    machine_type = st.selectbox(
-        "Machine Type",
-        ["L", "M", "H"]
-    )
-
-# Prepare input data
-input_values = {
+# Prepare input
+values = {
     "Air temperature [K]": air_temp,
     "Process temperature [K]": process_temp,
     "Rotational speed [rpm]": speed,
@@ -85,43 +62,87 @@ input_values = {
 }
 
 input_df = pd.DataFrame(
-    [[input_values.get(f, 0) for f in features]],
+    [[values.get(f, 0) for f in features]],
     columns=features
 )
 
+# Dashboard
+st.header("Machine Monitoring Dashboard")
+
+col1, col2, col3 = st.columns(3)
+
+col1.metric("Temperature", f"{air_temp} K")
+col2.metric("Machine Speed", f"{speed} rpm")
+col3.metric("Tool Wear", f"{tool_wear} min")
+
 st.divider()
 
-# Prediction button
-if st.button("Predict Machine Failure", type="primary"):
+# Prediction
+st.subheader("Machine Failure Prediction")
+
+if st.button("Analyze Machine", type="primary"):
 
     prediction = model.predict(input_df)[0]
-
     probability = model.predict_proba(input_df)[0][1]
 
-    st.header("Prediction Result")
-
     st.metric(
-        "Estimated Failure Score",
+        "Estimated Failure Probability",
         f"{probability * 100:.2f}%"
     )
 
     if prediction == 1:
-        st.error("⚠️ Machine Failure Predicted")
+        st.error("⚠️ Potential Machine Failure Detected")
 
         st.warning(
-            "Recommendation: Inspect the machine, "
-            "check tool wear, temperature and torque."
+            "Recommended Action: Arrange machine inspection "
+            "and check temperature, torque and tool wear."
         )
 
     else:
-        st.success("✅ No Machine Failure Predicted")
+        st.success("✅ No Failure Predicted")
 
         st.info(
-            "Recommendation: Continue routine "
-            "maintenance and monitor sensor values."
+            "Recommended Action: Continue routine monitoring."
         )
 
     st.caption(
-        "This is a model-based prediction, not a confirmed "
-        "physical diagnosis. Inspect the machine before taking action."
+        "Model output is an estimate, not a confirmed diagnosis."
     )
+
+    # Sensor chart
+    chart_data = pd.DataFrame({
+        "Sensor": [
+            "Air Temperature",
+            "Process Temperature",
+            "Speed",
+            "Torque",
+            "Tool Wear"
+        ],
+        "Value": [
+            air_temp,
+            process_temp,
+            speed,
+            torque,
+            tool_wear
+        ]
+    })
+
+    fig = px.bar(
+        chart_data,
+        x="Sensor",
+        y="Value",
+        title="Machine Sensor Readings"
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+
+st.divider()
+
+st.subheader("About RepairSense AI")
+
+st.write(
+    "RepairSense AI uses a Random Forest Machine Learning "
+    "model to estimate industrial machine failure risk "
+    "from sensor readings."
+)
+
