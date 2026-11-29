@@ -63,7 +63,10 @@ The dataset contains 10,000 machine records with sensor readings and machine fai
 - Interactive dashboard
 - Machine failure analytics
 
-## 8. Project Structure
+## 8. Live Demo
+(https://repairsense-ai-tryxubziyc7ytyb5b4rc5w.streamlit.app/)
+
+## 9. Project Structure
 
 ```text
 RepairSense-AI/
@@ -75,7 +78,7 @@ RepairSense-AI/
 └── README.md
 ```
 
-## 9. Installation and Execution
+## 10. Installation and Execution
 
 Install the required libraries:
 
@@ -89,7 +92,7 @@ Run the application:
 streamlit run app.py
 ```
 
-## 10. Future Enhancements
+## 11. Future Enhancements
 
 - Real-time sensor monitoring
 - Advanced failure prediction models
@@ -97,10 +100,10 @@ streamlit run app.py
 - Email alerts for potential machine failures
 - IoT integration
 
-## 11. Disclaimer
+## 12. Disclaimer
 
 RepairSense AI is an educational predictive maintenance project. Its predictions are estimates based on the available dataset and should not replace professional equipment inspection.
 
-## 12. Author
+## 13. Author
 
 Developed as a Final AI and Machine Learning Project.
